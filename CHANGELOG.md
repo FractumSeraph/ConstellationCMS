@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.2 (2026-12-01)
+
+- **The numerals setting now changes the numbers in dates.** Choosing Cistercian draws the
+  day and year of every full date on the web (under post titles, on the home page, in lists)
+  as Cistercian glyphs, centred on the line. Gemini and Gopher cannot draw them, so they use
+  the "Cistercian numbers on Gemini and Gopher" choice: digits or words. Roman numerals work on
+  every platform. Compact list dates, feeds, sitemaps and the dated lines Gemini feed readers
+  follow keep normal digits.
+- The theme option "Show the year in the site's numeral system next to the date" is gone,
+  because dates now show the numerals themselves.
+
 ## 0.3.1 (2026-12-01)
 
 - **The calendar setting now changes the dates people read.** The first calendar in

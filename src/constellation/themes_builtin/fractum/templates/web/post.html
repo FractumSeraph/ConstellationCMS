@@ -20,7 +20,6 @@
       <time datetime="{{ item.date | isoformat }}">{{ item.date | date('long') }}</time>
       {%- if author %}<span class="post-author"><a href="{{ url_for('author', author.id) }}">{{ author.name }}</a></span>{% endif %}
       {%- for alt in item.date | alt_dates('long') %}<span class="post-date-alt">{{ alt }}</span>{% endfor %}
-      {%- if theme.show_year_numeral and site.config.calendar.numerals != 'arabic' %}<span class="post-year-numeral" title="{{ item.date.year }}">{{ item.date.year | numeral }}</span>{% endif %}
     </p>
     {% if item.meta.tags %}<p class="entry__tags">{% for t in item.meta.tags %}<a href="{{ url_for('tag', t | slug) }}">#{{ t }}</a>{% if not loop.last %} {% endif %}{% endfor %}</p>{% endif %}
     {% if series %}<p class="post-series">Part {{ series.part }} of <a href="{{ url_for('series', series.slug) }}">{{ series.title }}</a></p>{% endif %}

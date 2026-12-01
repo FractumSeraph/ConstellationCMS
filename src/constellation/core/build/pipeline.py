@@ -529,7 +529,7 @@ class _Context:
                 ),
             }
         )
-        date_filter = _date_filter(cfg)
+        date_filter = _date_filter(cfg, platform)
         self.env.filters["date"] = date_filter
         calendars = site_calendars(cfg)
         extra = list(calendars[1:])
@@ -541,6 +541,14 @@ class _Context:
         ]
         self.env.globals["calendars"] = calendars
         self.env.globals["primary_calendar"] = calendars[0]
+        # The date under a title on Gemini and Gopher: the compact ISO date for the usual
+        # calendar with digits, otherwise the full date so other calendars and numerals show.
+        text_numerals = cfg.calendar.numerals == "roman" or (
+            cfg.calendar.numerals == "cistercian" and cfg.calendar.numerals_text_fallback == "words"
+        )
+        self.env.globals["text_date_style"] = (
+            "short" if calendars[0] == "gregorian" and not text_numerals else "long"
+        )
         self.env.filters["isoformat"] = lambda d: d.isoformat()
         self.env.filters["slug"] = lambda s: slugify(str(s))
         from markupsafe import Markup
@@ -1011,16 +1019,45 @@ def site_calendars(cfg: Any) -> list[str]:
     return out or ["gregorian"]
 
 
-def _date_filter(cfg: Any) -> Any:
+def with_numerals(text: str, cfg: Any, platform: str) -> Any:
+    """Write the numbers in ``text`` in the site's numeral system.
+
+    On the web, Cistercian numbers are inline drawings, so the result is HTML (``Markup``) with
+    the rest of the text escaped. Text platforms get Roman numerals, or for Cistercian the
+    site's plain-text fallback (digits or words).
+    """
+    system = cfg.calendar.numerals
+    if system == "arabic" or not re.search(r"\d", text):
+        return text
+    from markupsafe import Markup, escape
+
+    from constellation.core.numerals import render_numeral
+
+    def one(digits: str) -> str:
+        return render_numeral(
+            int(digits), system, platform, text_fallback=cfg.calendar.numerals_text_fallback
+        )
+
+    parts = re.split(r"(\d+)", text)
+    if platform == "web":
+        return Markup("").join(
+            Markup(one(part)) if part.isdigit() else escape(part) for part in parts
+        )
+    return "".join(one(part) if part.isdigit() else part for part in parts)
+
+
+def _date_filter(cfg: Any, platform: str = "web") -> Any:
     from constellation.core.content import site_tz
 
     tz = site_tz(cfg.site.timezone)
     primary = site_calendars(cfg)[0]
 
-    def date(d: datetime, style: str = "long", calendar: str | None = None) -> str:
+    def date(d: datetime, style: str = "long", calendar: str | None = None) -> Any:
         """A date for people to read, in the site's main calendar unless one is named.
 
-        ``iso`` is the machine format (gemsub feed lines, sorting) and is always Gregorian.
+        ``long`` dates also use the site's numerals. ``iso`` is the machine format (gemsub feed
+        lines, sorting) and is always Gregorian digits; ``short`` keeps digits too, for compact
+        lists.
         """
         d = d.astimezone(tz)
         if style == "iso":
@@ -1029,12 +1066,14 @@ def _date_filter(cfg: Any) -> Any:
         if cal != "gregorian":
             from constellation.core.calendars import format_date
 
-            return format_date(d, "short" if style == "short" else "long", cal)
-        if style == "short":
+            text = format_date(d, "short" if style == "short" else "long", cal)
+        elif style == "short":
             return d.strftime("%Y-%m-%d")
-        if style == "long":
-            return f"{d.strftime('%B')} {d.day}, {d.year}"
-        return d.strftime(style)
+        elif style == "long":
+            text = f"{d.strftime('%B')} {d.day}, {d.year}"
+        else:
+            return d.strftime(style)
+        return with_numerals(text, cfg, platform) if style == "long" else text
 
     return date
 

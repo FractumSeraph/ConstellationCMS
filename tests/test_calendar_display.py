@@ -61,3 +61,34 @@ def test_unknown_calendar_names_fall_back(tmp_path: Path) -> None:
     b = build(_site(tmp_path, '\n[calendar]\ndisplay = ["mayan", " Discordian "]\n'))
     page = b.platforms["web"].files["posts/a/index.html"].data.decode()
     assert ">Setting Orange, Chaos 10, 3192 YOLD</time>" in page
+
+
+# ---- numerals in dates ------------------------------------------------------------------------
+def test_cistercian_numerals_draw_the_numbers_in_web_dates(tmp_path: Path) -> None:
+    b = build(_site(tmp_path, '\n[calendar]\nnumerals = "cistercian"\n'))
+    page = b.platforms["web"].files["posts/a/index.html"].data.decode()
+    time_text = page.split('<time datetime="2026-01-10', 1)[1].split("</time>", 1)[0]
+    assert '<svg class="cistercian" role="img" aria-label="10"' in time_text
+    assert '<svg class="cistercian" role="img" aria-label="2026"' in time_text
+    assert time_text.split(">", 1)[1].startswith("January ")
+    # Gemini cannot draw them; the default text fallback keeps digits.
+    gmi = b.platforms["gemini"].files["posts/a.gmi"].data.decode()
+    assert "2026-01-10" in gmi and "<svg" not in gmi
+
+
+def test_roman_numerals_reach_text_platforms(tmp_path: Path) -> None:
+    b = build(_site(tmp_path, '\n[calendar]\nnumerals = "roman"\n'))
+    assert (
+        ">January X, MMXXVI</time>" in b.platforms["web"].files["posts/a/index.html"].data.decode()
+    )
+    gmi = b.platforms["gemini"].files["posts/a.gmi"].data.decode()
+    assert "January X, MMXXVI" in gmi
+    assert "=> /posts/a.gmi 2026-01-10 A" in b.platforms["gemini"].files["index.gmi"].data.decode()
+    gopher = b.platforms["gopher"].files["posts/a/gophermap"].data.decode()
+    assert "January X, MMXXVI" in gopher
+
+
+def test_normal_numbers_change_nothing(tmp_path: Path) -> None:
+    b = build(_site(tmp_path, '\n[calendar]\nnumerals = "arabic"\n'))
+    page = b.platforms["web"].files["posts/a/index.html"].data.decode()
+    assert ">January 10, 2026</time>" in page and "<svg" not in page

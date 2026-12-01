@@ -1,6 +1,6 @@
 # {{ item.meta.title }}
 
-{{ item.date | date('short' if primary_calendar == 'gregorian' else 'long') }}{% if author %} :: {{ author.name }}{% endif %}{% if theme.show_year_numeral and site.config.calendar.numerals != 'arabic' %} :: {{ item.date.year | numeral }}{% endif %}
+{{ item.date | date(text_date_style) }}{% if author %} :: {{ author.name }}{% endif %}
 {% for alt in item.date | alt_dates('long') %}{{ alt }}
 {% endfor %}{% for t in item.meta.tags %}=> {{ url_for('tag', t | slug) }} #{{ t }}
 {% endfor %}{% if series %}=> {{ url_for('series', series.slug) }} Part {{ series.part }} of "{{ series.title }}"

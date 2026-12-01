@@ -72,7 +72,7 @@ def test_numerals_and_ddate_reach_the_templates(tmp_path: Path) -> None:
     toml = tmp_path / "site" / "site.toml"
     toml.write_text(
         toml.read_text(encoding="utf-8")
-        + '\n[calendar]\nnumerals = "cistercian"\nnumerals_text_fallback = "words"\n\n[theme.settings]\nshow_year_numeral = true\nshow_discordian_date = true\n',
+        + '\n[calendar]\nnumerals = "cistercian"\nnumerals_text_fallback = "words"\n\n[theme.settings]\nshow_discordian_date = true\n',
         encoding="utf-8",
     )
     build = build_site(load_site(tmp_path / "site"), now=datetime(2026, 11, 9, tzinfo=UTC))
@@ -80,5 +80,8 @@ def test_numerals_and_ddate_reach_the_templates(tmp_path: Path) -> None:
     assert '<svg class="cistercian" role="img" aria-label="2026"' in page
     assert "The Aftermath" in page and "YOLD" in page
     gem = build.platforms["gemini"].files["posts/the-call.gmi"].data.decode()
+    # Readable dates use the numerals: spelled out on Gemini, which cannot draw them.
     assert "two thousand twenty-six" in gem and "<svg" not in gem
-    assert "3192 YOLD" in gem
+    assert "three thousand one hundred ninety-two YOLD" in gem
+    # Machine dates keep digits.
+    assert 'datetime="2026-10-21' in page

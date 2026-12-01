@@ -174,3 +174,6 @@ sup { font-size: 65%; }
 }
 .entry__meta a { color: inherit; }
 .entry__meta a:hover, .entry__meta a:focus-visible { color: var(--accent); }
+
+/* Cistercian numerals are drawn inline; centre them on the line of text. */
+svg.cistercian { vertical-align: middle; margin: 0 0.05em; }

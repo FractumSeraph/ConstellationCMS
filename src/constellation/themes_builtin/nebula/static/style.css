@@ -17,3 +17,6 @@ hr { border-top: 1px dashed var(--accent); opacity: 0.5; }
 th, td { border-color: var(--rule); }
 ::selection { background: var(--accent); color: #000; }
 .post-meta, .post-tags, .site-tagline, figcaption { color: var(--muted); }
+
+/* Cistercian numerals are drawn inline; centre them on the line of text. */
+svg.cistercian { vertical-align: middle; margin: 0 0.05em; }

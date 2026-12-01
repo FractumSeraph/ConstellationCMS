@@ -1,5 +1,5 @@
 {{ item.meta.title | upper }}
 {{ "=" * (item.meta.title | length) }}
-{{ item.date | date('short' if primary_calendar == 'gregorian' else 'long') }}{% if author %} · {{ author.name }}{% endif %}
+{{ item.date | date(text_date_style) }}{% if author %} · {{ author.name }}{% endif %}
 
 {{ body }}

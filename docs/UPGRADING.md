@@ -15,12 +15,12 @@ admin token after a reinstall.
 ## The server (VPS)
 
 ConstellationCMS is not on PyPI; each release's wheel is on the GitHub releases page. As root on
-the server (replace `0.3.1` with the version you want):
+the server (replace `0.3.2` with the version you want):
 
 ```
 cd /tmp
-curl -fLO https://github.com/FractumSeraph/ConstellationCMS/releases/download/v0.3.1/constellationcms-0.3.1-py3-none-any.whl
-/opt/constellation/bin/pip install --upgrade ./constellationcms-0.3.1-py3-none-any.whl
+curl -fLO https://github.com/FractumSeraph/ConstellationCMS/releases/download/v0.3.2/constellationcms-0.3.2-py3-none-any.whl
+/opt/constellation/bin/pip install --upgrade ./constellationcms-0.3.2-py3-none-any.whl
 systemctl restart constellation
 systemctl restart constellation-studio   # only if the server also runs a studio
 /opt/constellation/bin/constellation --version

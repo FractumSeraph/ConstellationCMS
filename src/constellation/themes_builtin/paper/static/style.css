@@ -9,3 +9,6 @@ a { color: var(--accent); text-decoration: underline; text-decoration-thickness:
 blockquote { border-left: 2px solid var(--accent); font-style: italic; }
 pre, code { font-size: 0.85em; }
 .site-header { border-bottom: 2px double var(--rule); }
+
+/* Cistercian numerals are drawn inline; centre them on the line of text. */
+svg.cistercian { vertical-align: middle; margin: 0 0.05em; }
