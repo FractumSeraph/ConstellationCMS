@@ -1,6 +1,6 @@
 [project]
 name = "constellationcms"
-version = "0.3.0"
+version = "0.3.1"
 description = "A static site manager for multiple web stacks: write once, publish to the web, Gemini, and more."
 readme = "README.md"
 requires-python = ">=3.12"

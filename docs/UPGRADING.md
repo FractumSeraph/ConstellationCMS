@@ -14,10 +14,20 @@ admin token after a reinstall.
 
 ## The server (VPS)
 
+ConstellationCMS is not on PyPI; each release's wheel is on the GitHub releases page. As root on
+the server (replace `0.3.1` with the version you want):
+
 ```
-uv pip install --python /opt/constellation --upgrade constellationcms
+cd /tmp
+curl -fLO https://github.com/FractumSeraph/ConstellationCMS/releases/download/v0.3.1/constellationcms-0.3.1-py3-none-any.whl
+/opt/constellation/bin/pip install --upgrade ./constellationcms-0.3.1-py3-none-any.whl
 systemctl restart constellation
+systemctl restart constellation-studio   # only if the server also runs a studio
+/opt/constellation/bin/constellation --version
 ```
+
+Running **Servers → Set up a new server** again on the same server also updates it, to the
+version of the studio you run it from.
 
 Releases, blobs, certificates, tokens and analytics live under the data directory
 (`/var/lib/constellation` by default) and survive upgrades. Before a major upgrade:

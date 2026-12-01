@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 (2026-12-01)
 
 - **The calendar setting now changes the dates people read.** The first calendar in
   Settings, "Calendars to show dates in", is the main one: put `discordian` first and dates
