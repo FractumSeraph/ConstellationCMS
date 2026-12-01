@@ -79,7 +79,11 @@ def test_editor_end_to_end(studio_server) -> None:
         page.wait_for_selector(".cm-content")
         page.click(".cm-content")
         page.keyboard.type("#### Too deep\n\nSome *text* here.\n")
-        page.check('input[name="pv"][value="gemini"]')
+        # Typing scrolls the page, leaving the preview toggles above the window; scroll back
+        # up to them as a person would before clicking.
+        gemini_toggle = page.locator('input[name="pv"][value="gemini"]')
+        gemini_toggle.scroll_into_view_if_needed()
+        gemini_toggle.check()
         page.wait_for_selector(".warning.warn", timeout=10000)
         assert "HEADING-TOO-DEEP" in page.inner_text("#warnings")
         assert "Too deep" in page.inner_text("#gemini-body")

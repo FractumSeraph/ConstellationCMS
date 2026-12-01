@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The calendar setting now changes the dates people read.** The first calendar in
+  Settings, "Calendars to show dates in", is the main one: put `discordian` first and dates
+  under post titles, on the home page, in lists, the web archive and on Gopher use the
+  Discordian calendar. Any further calendars appear as a second date under post titles.
+  Machine dates (feeds, sitemaps, the `datetime` of web pages and the dated lines Gemini
+  feed readers follow) stay in the usual calendar, as those formats require.
 - **Fixes from a review of the whole program.**
   - On a server running on Windows, a site's publish key could make the server write files
     outside its data folder (a file path starting with a drive letter, such as `c:/`). Paths

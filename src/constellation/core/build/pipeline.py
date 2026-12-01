@@ -529,7 +529,18 @@ class _Context:
                 ),
             }
         )
-        self.env.filters["date"] = _date_filter(cfg)
+        date_filter = _date_filter(cfg)
+        self.env.filters["date"] = date_filter
+        calendars = site_calendars(cfg)
+        extra = list(calendars[1:])
+        if self.theme_settings.get("show_discordian_date") and "discordian" not in calendars:
+            extra.append("discordian")
+        # Dates in the other calendars the site shows, for a second line under a title.
+        self.env.filters["alt_dates"] = lambda d, style="long": [
+            date_filter(d, style, calendar=c) for c in extra
+        ]
+        self.env.globals["calendars"] = calendars
+        self.env.globals["primary_calendar"] = calendars[0]
         self.env.filters["isoformat"] = lambda d: d.isoformat()
         self.env.filters["slug"] = lambda s: slugify(str(s))
         from markupsafe import Markup
@@ -988,19 +999,37 @@ class _Context:
                     pb.add(f"assets/{t.name}/{rel}", b"", media_type_for(f.name), source=f)
 
 
+def site_calendars(cfg: Any) -> list[str]:
+    """The calendars in ``calendar.display`` that exist, in order; the first is the main one."""
+    from constellation.core.calendars import CALENDARS
+
+    out: list[str] = []
+    for name in cfg.calendar.display:
+        key = str(name).strip().lower()
+        if key in CALENDARS and key not in out:
+            out.append(key)
+    return out or ["gregorian"]
+
+
 def _date_filter(cfg: Any) -> Any:
     from constellation.core.content import site_tz
 
     tz = site_tz(cfg.site.timezone)
+    primary = site_calendars(cfg)[0]
 
-    def date(d: datetime, style: str = "long", calendar: str = "gregorian") -> str:
+    def date(d: datetime, style: str = "long", calendar: str | None = None) -> str:
+        """A date for people to read, in the site's main calendar unless one is named.
+
+        ``iso`` is the machine format (gemsub feed lines, sorting) and is always Gregorian.
+        """
         d = d.astimezone(tz)
-        if calendar != "gregorian":
-            from constellation.core.calendars import format_date
-
-            return format_date(d, style, calendar)
         if style == "iso":
             return d.strftime("%Y-%m-%d")
+        cal = calendar or primary
+        if cal != "gregorian":
+            from constellation.core.calendars import format_date
+
+            return format_date(d, "short" if style == "short" else "long", cal)
         if style == "short":
             return d.strftime("%Y-%m-%d")
         if style == "long":

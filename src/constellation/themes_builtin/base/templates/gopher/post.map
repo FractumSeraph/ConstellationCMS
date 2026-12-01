@@ -1,5 +1,5 @@
 {{ gopher_info(item.meta.title | upper) }}
-{{ gopher_info(item.date | date('iso') ~ (" · " ~ author.name if author else "")) }}
+{{ gopher_info(item.date | date('short' if primary_calendar == 'gregorian' else 'long') ~ (" · " ~ author.name if author else "")) }}
 {{ gopher_item("0", "Plain text version", text_selector) }}
 {{ gopher_info("") }}
 {{ body }}{{ gopher_info("- - -") }}

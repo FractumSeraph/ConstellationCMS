@@ -4,7 +4,7 @@
 {{ gopher_info(theme.welcome) }}
 {% endif %}{{ gopher_info("") }}
 {{ gopher_info(theme.heading_prefix ~ "Posts") }}
-{% for post in posts %}{{ gopher_item("1", post.date | date('iso') ~ " " ~ post.meta.title, url_for('post', post.slug)) }}
+{% for post in posts %}{{ gopher_item("1", post.date | date('short') ~ " " ~ post.meta.title, url_for('post', post.slug)) }}
 {% endfor %}{{ gopher_info("") }}
 {{ gopher_info(theme.heading_prefix ~ "Links") }}
 {% for item in site.config.menu.items %}{% if item.url %}{{ gopher_item("h", item.label, "URL:" ~ item.url) }}
